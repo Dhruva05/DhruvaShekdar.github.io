@@ -60,7 +60,11 @@ export function ProjectList() {
                 alt={project.imageAlt}
                 fill
                 sizes="(max-width: 767px) 100vw, 900px"
-                className="object-cover"
+                className={
+                  project.imageFit === "contain"
+                    ? "object-contain project__image--contained"
+                    : "object-cover"
+                }
               />
             </div>
             {project.secondaryImage && project.secondaryImageAlt ? (

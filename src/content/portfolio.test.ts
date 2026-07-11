@@ -51,6 +51,7 @@ describe("portfolio content", () => {
 
   it("features only the strongest technical projects", () => {
     expect(projects.map((project) => project.slug)).toEqual([
+      "fda-gemini-benchmark",
       "mini-dlss",
       "hack-the-move",
     ]);
@@ -59,6 +60,22 @@ describe("portfolio content", () => {
       expect(project.metrics.length).toBeGreaterThanOrEqual(2);
       expect(project.links.length).toBeGreaterThan(0);
     }
+  });
+
+  it("presents the FDA benchmark with qualified, reproducible evidence", () => {
+    const project = projects.find(
+      (candidate) => candidate.slug === "fda-gemini-benchmark",
+    );
+
+    expect(project?.metrics).toEqual([
+      { value: "704", label: "FDA labels profiled" },
+      { value: "12", label: "Harbor task suites" },
+      { value: "23", label: "scored hard-set trials" },
+    ]);
+    expect(project?.caseStudyHref).toBe(
+      "/projects/fda-gemini-benchmark",
+    );
+    expect(project?.caveat).toContain("not clinical guidance");
   });
 
   it("omits performance targets and qualifies local benchmark results", () => {

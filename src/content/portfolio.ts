@@ -36,6 +36,7 @@ export type Project = {
   technologies: string[];
   image: string;
   imageAlt: string;
+  imageFit?: "cover" | "contain";
   secondaryImage?: string;
   secondaryImageAlt?: string;
   caseStudyHref?: string;
@@ -160,6 +161,38 @@ export const experiences: Experience[] = [
 ];
 
 export const projects: Project[] = [
+  {
+    slug: "fda-gemini-benchmark",
+    title: "FDA-Gemini Benchmark",
+    category: "LLM evaluation and grounded clinical QA",
+    summary:
+      "An evidence-first benchmark for testing whether LLM agents can reason over FDA drug labels without losing citations, qualifiers, or refusal discipline.",
+    details:
+      "Profiled the source corpus, built 12 Harbor task suites with hidden deterministic verifiers, introduced fractional scoring, and analyzed model failures across retrieval, dosage, synthesis, comparison, and refusal tasks.",
+    metrics: [
+      { value: "704", label: "FDA labels profiled" },
+      { value: "12", label: "Harbor task suites" },
+      { value: "23", label: "scored hard-set trials" },
+    ],
+    technologies: ["Python", "Harbor", "LLM evaluation", "Gemini"],
+    image: "/projects/fda-gemini-benchmark/difficulty-profile.png",
+    imageAlt:
+      "Bar chart showing mean fractional reward across seven FDA benchmark task families",
+    imageFit: "contain",
+    secondaryImage:
+      "/projects/fda-gemini-benchmark/failure-criteria.png",
+    secondaryImageAlt:
+      "Bar chart showing content and clinical qualifiers as the dominant benchmark failure criteria",
+    caseStudyHref: "/projects/fda-gemini-benchmark",
+    links: [
+      {
+        label: "View repository",
+        href: "https://github.com/Dhruva05/FDA-Gemini-Benchmark",
+      },
+    ],
+    caveat:
+      "Independent research benchmark. Results describe recorded model runs and are not clinical guidance.",
+  },
   {
     slug: "mini-dlss",
     title: "Mini-DLSS",
