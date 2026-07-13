@@ -246,7 +246,7 @@ describe("Mini-DLSS case-study content", () => {
     );
     expect(routeSource).toContain('href={assetPath("/#work")}');
     expect(routeSource).not.toContain('<Link href="/#work"');
-    expect(routeSource).toContain('loading="eager"');
+    expect(routeSource).not.toContain('loading="eager"');
     expect(sitemapSource).toContain("/projects/mini-dlss");
   });
 

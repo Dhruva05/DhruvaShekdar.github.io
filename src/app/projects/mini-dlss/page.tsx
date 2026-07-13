@@ -279,7 +279,6 @@ export default function MiniDlssPage() {
                 width={1792}
                 height={256}
                 sizes="(max-width: 760px) 100vw, 1200px"
-                loading="eager"
               />
               <figcaption>
                 Validation frame {index + 1}: LR input, bicubic, temporal SR,

@@ -246,7 +246,6 @@ export default function FdaGeminiBenchmarkPage() {
               width={1780}
               height={1037}
               sizes="(max-width: 760px) 100vw, 1200px"
-              loading="eager"
             />
             <figcaption>
               Three-run comparison: near-miss refusal scored highest; cross-label
@@ -260,7 +259,6 @@ export default function FdaGeminiBenchmarkPage() {
               width={1620}
               height={937}
               sizes="(max-width: 760px) 100vw, 1200px"
-              loading="eager"
             />
             <figcaption>
               Across analyzed attempts, answer content and clinical qualifiers
