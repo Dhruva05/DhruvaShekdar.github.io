@@ -6,6 +6,8 @@ const nextConfig = {
   output: "export",
   basePath,
   assetPrefix: basePath,
+  devIndicators: false,
+  allowedDevOrigins: ["localhost", "127.0.0.1"],
   trailingSlash: true,
   images: {
     unoptimized: true,

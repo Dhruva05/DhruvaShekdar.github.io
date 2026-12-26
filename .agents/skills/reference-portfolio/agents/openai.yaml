@@ -1,0 +1,4 @@
+interface:
+  display_name: "Reference Portfolio Recreation"
+  short_description: "Audit and restore reference-driven web fidelity"
+  default_prompt: "Use $reference-portfolio to compare this portfolio with a supplied reference and restore its visual and motion fidelity."

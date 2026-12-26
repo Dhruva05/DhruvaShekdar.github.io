@@ -125,7 +125,7 @@ function createSisyphus(width: number, height: number): SisyphusState {
 
 function createIcarus(width: number, height: number): IcarusState {
   const figure = body(width * 0.58, height * 0.36);
-  figure.velocity = vector(-0.45, 1.2);
+  figure.velocity = vector(-0.35, height * 0.00122);
   return {
     kind: "icarus",
     width,
@@ -325,7 +325,7 @@ function resetIcarus(state: IcarusState) {
     state.width * (0.58 + seededNoise(state.cycle, 2) * 0.045);
   state.figure.position.y = state.height * 0.35;
   state.figure.velocity.x = -0.45 + seededNoise(state.cycle, 5) * 0.5;
-  state.figure.velocity.y = 1.2;
+  state.figure.velocity.y = state.height * 0.00122;
   state.wingFold.value = 1;
   state.wingFold.velocity = 0;
   state.trailingWingDrag.value = 0.72;
@@ -391,7 +391,7 @@ function updateIcarus(state: IcarusState, delta: number) {
     Math.sin(state.figure.position.y * 0.045 + state.time * 0.75) * 1.35;
   applyForce(state.figure, {
     x: curlForce,
-    y: 4.1 - state.figure.velocity.y * 0.12,
+    y: state.height * 0.018 - state.figure.velocity.y * 0.12,
   });
   applyPointerRepulsion(
     state.figure,
@@ -399,7 +399,7 @@ function updateIcarus(state: IcarusState, delta: number) {
     MYTHIC_CONFIG.pointerRadius * 1.25,
     13,
   );
-  integrate(state.figure, delta, 0.992);
+  integrate(state.figure, delta, 0.994);
 
   const wingTarget = 0.96 - progress * 0.2 + Math.sin(state.time * 1.7) * 0.045;
   stepSpring(state.wingFold, wingTarget, 7.5, 0.86, delta);
@@ -429,7 +429,7 @@ function updateIcarus(state: IcarusState, delta: number) {
   }
   updateFeathers(state, delta);
 
-  if (state.figure.position.y > state.height + 24) resetIcarus(state);
+  if (state.figure.position.y > state.height * 0.96) resetIcarus(state);
 }
 
 function spawnFoam(state: NorthStarState) {

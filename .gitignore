@@ -24,5 +24,9 @@
 /lance_html.txt
 /lance_landing.html
 
+# Generated artwork masters and their preview gallery. Kept outside public/ so a
+# static export cannot publish them; ~12 MB that only matters for regeneration.
+/docs/mythic-masters/
+
 # TypeScript
 *.tsbuildinfo

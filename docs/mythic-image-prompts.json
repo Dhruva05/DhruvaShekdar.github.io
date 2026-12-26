@@ -1,0 +1,101 @@
+{
+  "created": "2026-09-12",
+  "generator": "Built-in image_gen",
+  "reference": "https://www.lanceyan.com/",
+  "referenceUse": "Visual analysis only; no reference-site media provided to the generator or included in output.",
+  "prompts": [
+    {
+      "name": "Athena",
+      "prompt": "Use case: stylized-concept.\nAsset type: finished Greek myth portrait illustration for a minimal editorial portfolio website, 2:3 portrait, ideally 1024 by 1536.\nPrimary request: Create an original monumental bust of ATHENA, ancient Greek goddess of wisdom, combining classical marble sculpture, meticulous engraved linework, and a crisp digital print halftone.\nSubject and composition: three-quarter view facing slightly left, intelligent calm face, authentic crested Corinthian helmet lifted above her brow, wavy sculpted hair, draped upper torso. Full helmet crest visible, strong readable human face. The bust fills about 80% of the width and 85% of the height, upper helmet and shoulders stay inside the canvas with a clean margin; shoulders terminate as an elegant sculptural fragment. This is a sculptural portrait, not an action scene.\nStyle: dense chiaroscuro modeling converted into a beautiful regular fine halftone dot/diamond screen with delicate engraving and stippling. Bold masses of rich near-black navy shadows, saturated ultramarine and electric cobalt blue middle tones, pale cyan edge highlights, very sparse tiny fuchsia print accents confined to shadow edges. Crisp tiny white gaps remain between dots. Keep face, nose, eye sockets and mouth anatomically coherent and readable even at a 400px display width. Premium experimental editorial print, classical antiquity meets digital pointillism.\nBackdrop: perfectly clean pure white #ffffff, no environment, no paper grain, no vignette, no cast shadow outside the bust. Edges dissolve slightly into scattered fine blue dots, with substantial white breathing room around silhouette. Lighting: dramatic upper left illumination.\nConstraints: one single portrait image; no collage, no grid of variants, no lettering, captions, logos, watermark, frame or border; no temple, landscape or extra objects. Original artwork, do not reproduce any existing website asset."
+    },
+    {
+      "name": "Sisyphus",
+      "prompt": "Use case: stylized-concept.\nAsset type: finished Greek myth illustration for a minimal editorial portfolio website, 2:3 portrait, ideally 1024 by 1536.\nArt direction for the coordinated set: classical marble sculpture translated into meticulously engraved linework, crisp regular fine halftone dots and stippling. Bold sculptural chiaroscuro with deep near-black navy shadow masses, saturated ultramarine and electric cobalt blue mid-tones, pale cyan highlights and very sparse tiny fuchsia print accents along a few shadow edges. Fine white gaps between dots. Rich three-dimensional anatomy and restrained engraved details, premium experimental editorial print. Dramatic upper-left lighting. Strong readable silhouette at 400px wide.\nBackdrop: perfectly clean pure white #ffffff. No paper grain, vignette or full background scene. Outer edges softly disperse into a few fine blue dots. Keep clear white margin around the subject. No text, lettering, captions, logos, watermark, frame, border, panel dividers or collage. One single composition. Original new artwork, no copied website assets.\n\nSubject: SISYPHUS — THE ASCENT. One powerful, bearded adult Greek man wearing a classical draped cloth securely around hips and upper thighs, straining to push one enormous rough stone boulder up a steep incline rising from lower-left to upper-right. Profile facing right. Both palms visibly press against the left surface of the rock at chest and shoulder height; anatomically natural bent elbows and forward leaning torso. Both legs and bare feet are fully drawn, one leg forward bent under his weight, the other extended behind to brace against the incline. Exactly two arms, two legs, one figure. Natural human proportions.\nComposition: full figure and the large boulder together fill around 80% of the canvas height and 82% of width. Boulder above and to the right of the figure, grounded on the same rocky incline as his feet, not floating or resting on his head. Keep the boulder and head and both feet fully within frame. Minimal rocky wedge just beneath the subject, fading into pure white at the lower edges; no full landscape, no clouds, no architecture. Rock slightly wider than the height of the man's torso. Form an intense cohesive diagonal with obvious effort and physical contact."
+    },
+    {
+      "name": "Icarus",
+      "prompt": "Use case: stylized-concept.\nAsset type: finished Greek myth illustration for a minimal editorial portfolio website, 2:3 portrait, ideally 1024 by 1536.\nArt direction for the coordinated set: classical marble sculpture translated into meticulously engraved linework, crisp regular fine halftone dots and stippling. Bold sculptural chiaroscuro with deep near-black navy shadow masses, saturated ultramarine and electric cobalt blue mid-tones, pale cyan highlights and very sparse tiny fuchsia print accents along a few shadow edges. Fine white gaps between dots. Rich three-dimensional anatomy and restrained engraved details, premium experimental editorial print. Dramatic upper-left lighting. Strong readable silhouette at 400px wide.\nBackdrop: perfectly clean pure white #ffffff. No paper grain, vignette or full background scene. Outer edges softly disperse into a few fine blue dots. Keep clear white margin around the subject. No text, lettering, captions, logos, watermark, frame, border, panel dividers or collage. One single composition. Original new artwork, no copied website assets.\n\nSubject: ICARUS — THE ASCENT. One youthful adult Greek man with curly hair and sculptural athletic anatomy, wearing flowing classical drapery secured around his waist and thighs. In suspended upward flight, seen from a rear three-quarter side view, head turned slightly left in a readable profile. Two large crafted feathered wings are visibly and plausibly attached across his upper back and shoulders, curving upward in an elegant tall V and opening outward. The wings have layered individually engraved feathers and different foreshortening consistent with the view. Exactly two human arms, two human legs, and two wings; arms extend slightly forward and outward naturally and are clearly separate from the wings. Both bare feet visible beneath the drapery with one knee gently bent.\nComposition: entire figure and all wing tips inside frame, using about 82% of width and 85% of height, balanced for a narrow vertical website panel. Strong upward diagonal and magnificent wings; rich dark feather masses balanced with light white feather edges. No sun, sky, mountains, clouds, scenic background, separate birds, halo, armor or weapon. No detached limb. Just the complete winged figure floating against white."
+    },
+    {
+      "name": "Atlas",
+      "prompt": "Use case: stylized-concept.\nAsset type: finished Greek myth illustration for a minimal editorial portfolio website, 2:3 portrait, ideally 1024 by 1536.\nArt direction for the coordinated set: classical marble sculpture translated into meticulously engraved linework, crisp regular fine halftone dots and stippling. Bold sculptural chiaroscuro with deep near-black navy shadow masses, saturated ultramarine and electric cobalt blue mid-tones, pale cyan highlights and very sparse tiny fuchsia print accents along a few shadow edges. Fine white gaps between dots. Rich three-dimensional anatomy and restrained engraved details, premium experimental editorial print. Dramatic upper-left lighting. Strong readable silhouette at 400px wide.\nBackdrop: perfectly clean pure white #ffffff. No paper grain, vignette or full background scene. Outer edges softly disperse into a few fine blue dots. Keep clear white margin around the subject. No text, lettering, captions, logos, watermark, frame, border, panel dividers or collage. One single composition. Original new artwork, no copied website assets.\n\nSubject: ATLAS — THE BURDEN. One bearded, curly-haired adult Greek titan in a powerful kneeling pose with classical draped cloth around the hips and upper thighs, holding an enormous celestial stone sphere on his upper back and shoulders. Seen in three-quarter profile toward left, head bowed under the weight, readable dignified face. Exactly two arms reach upward with elbows flexed and both hands visibly support the sphere's lower left and lower right sides. One knee rests on a very small sculptural stone base while the other leg is planted and bent; both legs anatomically coherent. Rich carved marble anatomy and cloth folds.\nSphere: solid and heavy, about as wide as the whole crouching figure; restrained engraved longitude/latitude arcs, tiny star marks and sparse constellation incisions in its carved surface. No modern Earth map, no textual labels, no glowing space effects. Sphere upper-center, figure beneath, obvious physical shoulder and hand contact.\nComposition: a monumental sculptural grouping fills about 82% of width and 86% of height with complete sphere, both hands and both feet within the frame; simple base fades into white. Keep clear 6% side margins. No background architecture or sky."
+    }
+  ],
+  "automata": {
+    "created": "2026-09-26",
+    "plan": "docs/automata-plan.md (task O4, generated in G5)",
+    "notes": "Shares the portrait set's palette and ground, with two changes: no baked-in halftone screen, and poses built to be traced by a skeleton overlay. Each prompt lists the keypoints task O5 will annotate, so the generator is asked for exactly the joints the overlay needs. The alt text in `automataSceneCopy` (src/content/home.ts) describes these poses; if accepted art differs, O5 updates the alt text to match the image, not the other way round.",
+    "rejectionCriteria": [
+      "Wrong limb count, a fused or missing hand, or a limb that ends inside drapery.",
+      "Any joint listed under `keypoints` that cannot be located to within about 3% of the image width.",
+      "A regular halftone dot or diamond screen across the figure (fine stipple is acceptable).",
+      "Any part of the figure touching the canvas edge or entering the bottom 5%.",
+      "Lettering, glyphs, runes, or anything that reads as a logo, including on armour or the base.",
+      "Background scenery, sky, architecture, or a cast shadow that prints as a grey slab.",
+      "Modern or sci-fi robot styling: exposed wiring, LEDs, chrome panels, screens. These are mythic automata, made the way a bronze-age smith would make them.",
+      "Mean ink coverage far outside the existing four (Icarus lightest, Athena densest), checked by G5 with the same sampler."
+    ],
+    "prompts": [
+      {
+        "name": "Talos",
+        "file": "talos-cobalt",
+        "keypoints": [
+          "head",
+          "neck",
+          "shoulderLeft",
+          "shoulderRight",
+          "elbowLeft",
+          "elbowRight",
+          "wristLeft",
+          "wristRight",
+          "hip",
+          "kneeLeft",
+          "kneeRight",
+          "ankleLeft",
+          "ankleRight"
+        ],
+        "prompt": "Use case: stylized-concept.\nAsset type: finished Greek myth illustration for a minimal editorial portfolio website, 2:3 portrait, exactly 1024 by 1536.\nArt direction for the coordinated set: classical marble sculpture translated into meticulously engraved linework and fine stippling. Bold sculptural chiaroscuro with deep near-black navy shadow masses, saturated ultramarine and electric cobalt blue mid-tones, pale cyan highlights and very sparse tiny fuchsia print accents along a few shadow edges. Rich three-dimensional anatomy and restrained engraved details, premium experimental editorial print. Dramatic upper-left lighting. Strong readable silhouette at 400px wide.\nTexture: shade with engraved hatching and fine stipple only. Do NOT apply a regular halftone dot or diamond screen; the website screens the image into dots itself, and a baked-in screen moirés against it.\nPose legibility: every limb is separated from the torso and from the other limbs by a visible sliver of white or a clear value change. No limb hidden behind drapery, the body, or another limb. Joints (shoulders, elbows, wrists, hips, knees, ankles) are individually readable, because a pose skeleton will be traced over them.\nBackdrop: perfectly clean pure white #ffffff. No paper grain, vignette or background scene. Outer edges softly disperse into a few fine blue specks. Keep clear white margin around the subject; nothing within the bottom 5% of the canvas. No text, lettering, captions, logos, watermark, frame, border, panel dividers or collage. One single composition. Original new artwork, no copied website assets.\n\nSubject: TALOS — AUTONOMY. The bronze giant automaton of Crete, forged by Hephaestus, who circled the island's shores three times a day on his own. An idealised, heroic adult male figure rendered as cast and riveted bronze statuary: smooth sculpted muscle planes, a few restrained seam lines at the shoulders, elbows, and knees where the plates join, and a single bronze nail sealing a vein at the right ankle. Calm, watchful face under short sculpted curls, no helmet. Wearing only a short bronze-plated kilt at the hips.\nPose: full figure in three-quarter view facing right, mid-stride on patrol. Left leg forward with the knee slightly bent, right leg extended behind with the heel lifted; both feet fully drawn. Left arm swings back, right arm forward and slightly bent, holding a round stone at hip height, both hands open and fully drawn. Arms clear of the torso on both sides. Head turned slightly toward the viewer.\nComposition: the complete figure fills about 70% of the width and 86% of the height, centred, feet on a very small implied ground line that fades to white. Clear 6% side margins."
+      },
+      {
+        "name": "Kourai",
+        "file": "kourai-cobalt",
+        "keypoints": [
+          "head",
+          "neck",
+          "shoulderLeft",
+          "shoulderRight",
+          "elbowLeft",
+          "elbowRight",
+          "wristLeft",
+          "wristRight",
+          "hip",
+          "kneeLeft",
+          "kneeRight",
+          "ankleLeft",
+          "ankleRight"
+        ],
+        "prompt": "Use case: stylized-concept.\nAsset type: finished Greek myth illustration for a minimal editorial portfolio website, 2:3 portrait, exactly 1024 by 1536.\nArt direction for the coordinated set: classical marble sculpture translated into meticulously engraved linework and fine stippling. Bold sculptural chiaroscuro with deep near-black navy shadow masses, saturated ultramarine and electric cobalt blue mid-tones, pale cyan highlights and very sparse tiny fuchsia print accents along a few shadow edges. Rich three-dimensional anatomy and restrained engraved details, premium experimental editorial print. Dramatic upper-left lighting. Strong readable silhouette at 400px wide.\nTexture: shade with engraved hatching and fine stipple only. Do NOT apply a regular halftone dot or diamond screen; the website screens the image into dots itself, and a baked-in screen moirés against it.\nPose legibility: every limb is separated from the torso and from the other limbs by a visible sliver of white or a clear value change. No limb hidden behind drapery, the body, or another limb. Joints (shoulders, elbows, wrists, hips, knees, ankles) are individually readable, because a pose skeleton will be traced over them.\nBackdrop: perfectly clean pure white #ffffff. No paper grain, vignette or background scene. Outer edges softly disperse into a few fine blue specks. Keep clear white margin around the subject; nothing within the bottom 5% of the canvas. No text, lettering, captions, logos, watermark, frame, border, panel dividers or collage. One single composition. Original new artwork, no copied website assets.\n\nSubject: KOURAI — EMBODIMENT. One of the golden maidens Hephaestus made as attendants: a mechanical woman who could move, speak, and help him at the forge. Rendered as a finely wrought metal statue in the archaic kore tradition: calm face with a faint archaic smile, braided hair falling over the shoulders, a close-fitting peplos whose folds are engraved into the metal. A few delicate joint seams at the wrists and elbows reveal that she is made, not born.\nPose: full standing figure in three-quarter view facing left. Weight on the right leg, left knee slightly forward; the peplos ends above the ankles so both feet are fully drawn. Right arm extended forward at shoulder height with the palm open and up, offering a small bronze bowl; left arm lowered and held slightly away from the body, hand open. Both arms clearly separated from the torso.\nComposition: the complete figure fills about 66% of the width and 86% of the height, centred. Clear 6% side margins; the extended hand stays well inside the frame."
+      },
+      {
+        "name": "Lynceus",
+        "file": "lynceus-cobalt",
+        "keypoints": [
+          "head",
+          "neck",
+          "shoulderLeft",
+          "shoulderRight",
+          "elbowLeft",
+          "elbowRight",
+          "wristLeft",
+          "wristRight",
+          "hip",
+          "kneeLeft",
+          "kneeRight",
+          "ankleLeft",
+          "ankleRight"
+        ],
+        "prompt": "Use case: stylized-concept.\nAsset type: finished Greek myth illustration for a minimal editorial portfolio website, 2:3 portrait, exactly 1024 by 1536.\nArt direction for the coordinated set: classical marble sculpture translated into meticulously engraved linework and fine stippling. Bold sculptural chiaroscuro with deep near-black navy shadow masses, saturated ultramarine and electric cobalt blue mid-tones, pale cyan highlights and very sparse tiny fuchsia print accents along a few shadow edges. Rich three-dimensional anatomy and restrained engraved details, premium experimental editorial print. Dramatic upper-left lighting. Strong readable silhouette at 400px wide.\nTexture: shade with engraved hatching and fine stipple only. Do NOT apply a regular halftone dot or diamond screen; the website screens the image into dots itself, and a baked-in screen moirés against it.\nPose legibility: every limb is separated from the torso and from the other limbs by a visible sliver of white or a clear value change. No limb hidden behind drapery, the body, or another limb. Joints (shoulders, elbows, wrists, hips, knees, ankles) are individually readable, because a pose skeleton will be traced over them.\nBackdrop: perfectly clean pure white #ffffff. No paper grain, vignette or background scene. Outer edges softly disperse into a few fine blue specks. Keep clear white margin around the subject; nothing within the bottom 5% of the canvas. No text, lettering, captions, logos, watermark, frame, border, panel dividers or collage. One single composition. Original new artwork, no copied website assets.\n\nSubject: LYNCEUS — SIGHT. The Argonaut lookout whose eyes could see through walls, earth, and sea. A lean, youthful adult Greek man with short curly hair and a trimmed beard, wearing a short chiton belted at the waist, sandals laced at the ankles, and a light chlamys pinned at one shoulder that hangs behind him, clear of his arms.\nPose: full figure in three-quarter view facing left, standing on a small rock outcrop, gazing intently into the far distance. Right hand raised to shade his eyes, palm flat above the brow, elbow lifted clearly away from the head. Left arm lowered and angled away from the body, hand resting open. Left foot planted higher on the rock with the knee bent; right leg straight. Both feet fully drawn. The eyes and the direction of the gaze must be unmistakable.\nComposition: the figure and outcrop fill about 70% of the width and 86% of the height, centred; the outcrop is minimal and fades to white. Clear 6% side margins."
+      }
+    ]
+  }
+}

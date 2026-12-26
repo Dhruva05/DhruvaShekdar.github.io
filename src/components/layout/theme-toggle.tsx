@@ -21,7 +21,7 @@ function readStoredTheme() {
 }
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme | null>(null);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia(DARK_MODE_QUERY);
@@ -49,10 +49,21 @@ export function ThemeToggle() {
   }, []);
 
   const isDark = theme === "dark";
-  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+  const label =
+    theme === null
+      ? "Change color theme"
+      : isDark
+        ? "Switch to light mode"
+        : "Switch to dark mode";
 
   const handleToggle = () => {
-    const nextTheme = isDark ? "light" : "dark";
+    const activeTheme =
+      theme ??
+      getInitialTheme(
+        readStoredTheme(),
+        window.matchMedia(DARK_MODE_QUERY).matches,
+      );
+    const nextTheme = activeTheme === "dark" ? "light" : "dark";
 
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
@@ -69,14 +80,21 @@ export function ThemeToggle() {
       type="button"
       className="theme-toggle"
       aria-label={label}
-      aria-pressed={isDark}
+      aria-pressed={theme === null ? undefined : isDark}
+      title={label}
       onClick={handleToggle}
     >
-      <Sun aria-hidden="true" className="theme-toggle__icon" />
-      <span className="theme-toggle__track" aria-hidden="true">
-        <span className="theme-toggle__thumb" />
+      <span className="theme-toggle__dial" aria-hidden="true">
+        <Sun
+          className="theme-toggle__icon theme-toggle__icon--sun"
+          aria-hidden="true"
+        />
+        <Moon
+          className="theme-toggle__icon theme-toggle__icon--moon"
+          aria-hidden="true"
+        />
+        <span className="theme-toggle__north-mark" />
       </span>
-      <Moon aria-hidden="true" className="theme-toggle__icon" />
     </button>
   );
 }

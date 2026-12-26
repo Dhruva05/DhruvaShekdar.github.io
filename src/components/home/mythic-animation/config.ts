@@ -10,7 +10,6 @@ export type MythicPalette = {
 
 export const MYTHIC_CONFIG = {
   pixelSize: 2,
-  maxDevicePixelRatio: 2,
   fixedStepSeconds: 1 / 60,
   maxCatchUpSteps: 4,
   pointerRadius: 22,

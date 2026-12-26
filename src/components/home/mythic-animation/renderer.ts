@@ -16,12 +16,36 @@ type NorthStarPrintTextureCache = {
   height: number;
 };
 
+type AtmosphereTextureCache = {
+  canvas: HTMLCanvasElement;
+  width: number;
+  height: number;
+  color: string;
+};
+
+type SceneBackdropCache = {
+  canvas: HTMLCanvasElement;
+  width: number;
+  height: number;
+  paletteKey: string;
+};
+
 const northStarPrintTextureCache = new WeakMap<
   NorthStarState,
   NorthStarPrintTextureCache
 >();
+const atmosphereTextureCache = new WeakMap<
+  MythicSceneState,
+  AtmosphereTextureCache
+>();
+const sceneBackdropCache = new WeakMap<
+  MythicSceneState,
+  SceneBackdropCache
+>();
+const LONG_SUN_STREAK_DASH = [8, 4];
+const SHORT_SUN_STREAK_DASH = [3, 5];
 
-function drawSceneBackdrop(
+function renderSceneBackdrop(
   context: CanvasRenderingContext2D,
   state: MythicSceneState,
   palette: MythicPalette,
@@ -69,21 +93,99 @@ function drawSceneBackdrop(
   }
 }
 
-function drawAtmosphere(
+function drawSceneBackdrop(
+  context: CanvasRenderingContext2D,
+  state: MythicSceneState,
+  palette: MythicPalette,
+) {
+  const paletteKey = [
+    state.kind,
+    palette.background,
+    palette.mid,
+    palette.accent,
+  ].join("|");
+  let cached = sceneBackdropCache.get(state);
+  if (
+    !cached ||
+    cached.width !== state.width ||
+    cached.height !== state.height ||
+    cached.paletteKey !== paletteKey
+  ) {
+    const canvas = document.createElement("canvas");
+    canvas.width = state.width;
+    canvas.height = state.height;
+    const backdropContext = canvas.getContext("2d");
+    if (!backdropContext) {
+      renderSceneBackdrop(context, state, palette);
+      return;
+    }
+    renderSceneBackdrop(backdropContext, state, palette);
+    cached = {
+      canvas,
+      width: state.width,
+      height: state.height,
+      paletteKey,
+    };
+    sceneBackdropCache.set(state, cached);
+  }
+  context.drawImage(cached.canvas, 0, 0);
+}
+
+function renderAtmosphereTexture(
   context: CanvasRenderingContext2D,
   state: MythicSceneState,
   palette: MythicPalette,
 ) {
   context.fillStyle = palette.faint;
   const spacing = 4;
-  for (let y = 2; y < state.height; y += spacing) {
-    for (let x = (y / spacing) % 2 === 0 ? 2 : 4; x < state.width; x += 8) {
-      const field =
-        Math.sin(x * 0.17 + state.time * 0.11) +
-        Math.cos(y * 0.13 - state.time * 0.08);
+  for (let y = 2; y < state.height + 10; y += spacing) {
+    for (
+      let x = (y / spacing) % 2 === 0 ? 2 : 4;
+      x < state.width + 10;
+      x += 8
+    ) {
+      const field = Math.sin(x * 0.17) + Math.cos(y * 0.13);
       if (field > 0.35) context.fillRect(x, y, 0.6, 0.6);
     }
   }
+}
+
+function drawAtmosphere(
+  context: CanvasRenderingContext2D,
+  state: MythicSceneState,
+  palette: MythicPalette,
+) {
+  let cached = atmosphereTextureCache.get(state);
+  if (
+    !cached ||
+    cached.width !== state.width ||
+    cached.height !== state.height ||
+    cached.color !== palette.faint
+  ) {
+    const canvas = document.createElement("canvas");
+    canvas.width = state.width + 10;
+    canvas.height = state.height + 10;
+    const textureContext = canvas.getContext("2d", { alpha: true });
+    if (!textureContext) {
+      renderAtmosphereTexture(context, state, palette);
+      return;
+    }
+    renderAtmosphereTexture(textureContext, state, palette);
+    cached = {
+      canvas,
+      width: state.width,
+      height: state.height,
+      color: palette.faint,
+    };
+    atmosphereTextureCache.set(state, cached);
+  }
+
+  const driftX = Math.sin(state.time * 0.11) * 2.5;
+  const driftY = Math.cos(state.time * 0.08) * 2.5;
+  context.save();
+  context.globalAlpha = 0.88 + Math.sin(state.time * 0.13) * 0.07;
+  context.drawImage(cached.canvas, driftX - 5, driftY - 5);
+  context.restore();
 }
 
 function drawSisyphusGround(
@@ -316,26 +418,69 @@ function drawDust(
   context.globalAlpha = 1;
 }
 
-function renderSisyphus(
-  context: CanvasRenderingContext2D,
-  state: SisyphusState,
-  palette: MythicPalette,
-) {
-  drawSisyphusGround(context, state, palette);
-  drawDust(context, state, palette);
-  drawBoulder(context, state, palette);
-  drawSisyphusFigure(context, state, palette);
-}
-
 function drawSun(
   context: CanvasRenderingContext2D,
   state: IcarusState,
   palette: MythicPalette,
 ) {
-  const x = state.width * 0.08;
-  const y = state.height * 0.06;
-  const radius = clamp(state.width * 0.16, 12, 25);
-  const pulse = Math.sin(state.time * 0.64) * 0.8;
+  const x = state.width * 0.82;
+  const y = state.height * (state.height < 240 ? 0.3 : 0.095);
+  const radius = clamp(state.width * 0.12, 13, 28);
+  const pulse =
+    Math.sin(state.time * 0.64) * 0.72 +
+    Math.sin(state.time * 0.23 + 0.8) * 0.34;
+  const diagonal = Math.hypot(state.width, state.height);
+
+  context.save();
+  context.lineCap = "square";
+  for (let streak = 0; streak < 9; streak += 1) {
+    const angle =
+      Math.PI * (0.62 + streak * 0.014) +
+      Math.sin(state.time * 0.17 + streak * 1.3) * 0.012;
+    const length =
+      diagonal *
+      (0.2 +
+        streak * 0.035 +
+        Math.sin(state.time * 0.26 + streak * 0.7) * 0.012);
+    const startRadius = radius + 4 + streak * 1.8;
+    const startX = x + Math.cos(angle) * startRadius;
+    const startY = y + Math.sin(angle) * startRadius;
+    const endX = x + Math.cos(angle) * length;
+    const endY = y + Math.sin(angle) * length;
+
+    context.beginPath();
+    context.moveTo(startX, startY);
+    context.quadraticCurveTo(
+      startX + (endX - startX) * 0.48 + Math.sin(state.time * 0.3 + streak) * 2,
+      startY + (endY - startY) * 0.48,
+      endX,
+      endY,
+    );
+    context.strokeStyle = streak % 3 === 0 ? palette.accent : palette.mid;
+    context.lineWidth = streak % 3 === 0 ? 1.05 : 0.55;
+    context.globalAlpha =
+      0.1 +
+      (streak % 3) * 0.025 +
+      Math.sin(state.time * 0.31 + streak) * 0.018;
+    context.setLineDash(
+      streak % 2 === 0 ? LONG_SUN_STREAK_DASH : SHORT_SUN_STREAK_DASH,
+    );
+    context.lineDashOffset =
+      Math.sin(state.time * (0.22 + streak * 0.012) + streak) * 3;
+    context.stroke();
+  }
+  context.setLineDash([]);
+
+  context.fillStyle = palette.accent;
+  context.globalAlpha = 0.038 + Math.sin(state.time * 0.19) * 0.006;
+  context.beginPath();
+  context.moveTo(x - radius * 0.25, y + radius * 0.62);
+  context.lineTo(x + radius * 0.42, y + radius * 0.72);
+  context.lineTo(state.width * 0.38, state.height);
+  context.lineTo(state.width * 0.06, state.height);
+  context.closePath();
+  context.fill();
+  context.restore();
 
   context.fillStyle = palette.accent;
   context.strokeStyle = palette.ink;
@@ -360,7 +505,6 @@ function drawSun(
     context.stroke();
   }
   context.globalAlpha = 1;
-
 }
 
 function drawFeatherBlade(
@@ -612,32 +756,21 @@ function drawAirCurrents(
 ) {
   context.strokeStyle = palette.faint;
   context.lineWidth = 0.65;
-  for (let band = 0; band < 7; band += 1) {
-    const y = state.height * (0.24 + band * 0.1);
-    const drift = Math.sin(state.time * 0.35 + band) * 8;
+  for (let band = 0; band < 4; band += 1) {
+    const x = state.width * (0.14 + band * 0.24);
+    const drift = Math.sin(state.time * 0.28 + band * 1.4) * 5;
     context.beginPath();
-    context.moveTo(-8 + drift, y);
+    context.moveTo(x + drift, -8);
     context.bezierCurveTo(
-      state.width * 0.3,
-      y - 5,
-      state.width * 0.64,
-      y + 5,
-      state.width + 8 + drift,
-      y - 2,
+      x + 9,
+      state.height * 0.27,
+      x - 8,
+      state.height * 0.68,
+      x + drift * 0.65,
+      state.height + 8,
     );
     context.stroke();
   }
-}
-
-function renderIcarus(
-  context: CanvasRenderingContext2D,
-  state: IcarusState,
-  palette: MythicPalette,
-) {
-  drawAirCurrents(context, state, palette);
-  drawSun(context, state, palette);
-  drawFeathers(context, state, palette);
-  drawIcarusFigure(context, state, palette);
 }
 
 function drawNorthStarClouds(
@@ -1003,17 +1136,46 @@ function renderNorthStar(
   drawNorthStarPrintTexture(context, state);
 }
 
-export function renderMythicScene(
+type MythicSceneBaseOptions = {
+  includeSisyphusDust?: boolean;
+};
+
+export function renderMythicSceneBase(
   context: CanvasRenderingContext2D,
   state: MythicSceneState,
   palette: MythicPalette,
+  options: MythicSceneBaseOptions = {},
 ) {
+  context.setTransform(1, 0, 0, 1, 0, 0);
   context.globalAlpha = 1;
   context.fillStyle = palette.background;
   context.fillRect(0, 0, state.width, state.height);
   drawSceneBackdrop(context, state, palette);
   if (state.kind !== "northstar") drawAtmosphere(context, state, palette);
-  if (state.kind === "sisyphus") renderSisyphus(context, state, palette);
-  else if (state.kind === "icarus") renderIcarus(context, state, palette);
-  else renderNorthStar(context, state);
+  if (state.kind === "sisyphus") {
+    drawSisyphusGround(context, state, palette);
+    if (options.includeSisyphusDust !== false) {
+      drawDust(context, state, palette);
+    }
+  } else if (state.kind === "icarus") {
+    drawAirCurrents(context, state, palette);
+    drawSun(context, state, palette);
+    drawFeathers(context, state, palette);
+  } else {
+    renderNorthStar(context, state);
+  }
+}
+
+export function renderMythicScene(
+  context: CanvasRenderingContext2D,
+  state: MythicSceneState,
+  palette: MythicPalette,
+) {
+  renderMythicSceneBase(context, state, palette);
+  if (state.kind === "sisyphus") {
+    drawBoulder(context, state, palette);
+    drawSisyphusFigure(context, state, palette);
+  } else if (state.kind === "icarus") {
+    drawIcarusFigure(context, state, palette);
+  }
 }

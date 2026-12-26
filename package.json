@@ -8,31 +8,43 @@
     "start": "next start",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "audit:visual": "node scripts/visual-audit.mjs",
+    "fields:agamemnon": "node scripts/fields/agamemnon-voxels.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",
     "lucide-react": "^0.395.0",
-    "next": "^15.5.18",
+    "next": "^15.5.27",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "tailwind-merge": "^2.3.0"
+    "tailwind-merge": "^2.3.0",
+    "three": "0.186.1"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@next/eslint-plugin-next": "^16.2.12",
     "@types/node": "^20.14.2",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
+    "@types/three": "0.186.0",
     "autoprefixer": "^10.4.19",
-    "eslint": "^8.57.1",
-    "eslint-config-next": "^15.5.18",
-    "postcss": "^8.4.38",
+    "eslint": "^10.8.0",
+    "playwright": "1.62.1",
+    "postcss": "^8.5.29",
     "tailwindcss": "^3.4.4",
     "typescript": "^5.4.5",
-    "vitest": "^4.1.8"
+    "typescript-eslint": "^8.65.0",
+    "vitest": "^4.1.11"
   },
   "overrides": {
     "next": {
-      "postcss": "8.5.10"
-    }
+      "postcss": "8.5.29",
+      "sharp": "0.35.5"
+    },
+    "postcss-selector-parser": "^7.1.6"
+  },
+  "allowScripts": {
+    "fsevents@2.3.3": true
   }
 }

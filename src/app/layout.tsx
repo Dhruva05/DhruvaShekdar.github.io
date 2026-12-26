@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { Footer } from "@/components/layout/footer";
-import { Navigation } from "@/components/layout/navigation";
 import { themeInitializationScript } from "@/lib/theme";
 
 const instrumentSans = localFont({
@@ -14,6 +12,7 @@ const instrumentSans = localFont({
   ],
   variable: "--font-instrument-sans",
   display: "swap",
+  preload: false,
 });
 
 const ibmPlexMono = localFont({
@@ -23,6 +22,61 @@ const ibmPlexMono = localFont({
   ],
   variable: "--font-ibm-plex-mono",
   display: "swap",
+  preload: false,
+});
+
+const cinzel = localFont({
+  src: [
+    {
+      path: "./fonts/cinzel-variable.woff2",
+      weight: "400 900",
+      style: "normal",
+    },
+  ],
+  variable: "--font-cinzel",
+  display: "swap",
+  preload: true,
+});
+
+const cardo = localFont({
+  src: [
+    {
+      path: "./fonts/cardo-400.woff2",
+      weight: "400 700",
+      style: "normal",
+    },
+    {
+      path: "./fonts/cardo-italic.woff2",
+      weight: "400 700",
+      style: "italic",
+    },
+  ],
+  variable: "--font-cardo",
+  display: "swap",
+  preload: true,
+});
+
+/**
+ * Libre Baskerville carries the fallback editorial voice. Google
+ * ships it as a single variable file covering 400-700 (SIL OFL 1.1; the licence
+ * travels with the files in `src/app/fonts`).
+ */
+const libreBaskerville = localFont({
+  src: [
+    {
+      path: "./fonts/libre-baskerville-variable.woff2",
+      weight: "400 700",
+      style: "normal",
+    },
+    {
+      path: "./fonts/libre-baskerville-italic-variable.woff2",
+      weight: "400 700",
+      style: "italic",
+    },
+  ],
+  variable: "--font-libre-baskerville",
+  display: "swap",
+  preload: false,
 });
 
 const siteUrl =
@@ -57,8 +111,7 @@ const structuredData = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Dhruva Shekdar | AI Systems, Robotics, and Computer Vision",
-  description:
+  title: "Dhruva Shekdar | AI Systems, Robotics, and Computer Vision",  description:
     "Dhruva Shekdar builds AI systems for robotics and autonomous vehicles, with experience in offline inference, language-model research, production Android software, and robotic perception.",
   alternates: {
     canonical: "/",
@@ -92,6 +145,15 @@ export const metadata: Metadata = {
   },
 };
 
+/**
+ * Without this the mobile breakpoints never apply on a real handset, because
+ * the browser falls back to a ~980px layout viewport.
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -100,7 +162,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${instrumentSans.variable} ${ibmPlexMono.variable}`}
+        className={`${instrumentSans.variable} ${ibmPlexMono.variable} ${libreBaskerville.variable} ${cinzel.variable} ${cardo.variable}`}
       >
         <script
           dangerouslySetInnerHTML={{ __html: themeInitializationScript }}
@@ -111,9 +173,7 @@ export default function RootLayout({
             __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
           }}
         />
-        <Navigation />
         {children}
-        <Footer />
       </body>
     </html>
   );

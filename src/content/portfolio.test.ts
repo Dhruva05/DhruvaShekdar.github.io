@@ -139,17 +139,13 @@ describe("portfolio content", () => {
       "utf8",
     );
 
-    expect(navigationSource).toContain(
-      '{ name: "Experience", href: assetPath("/#experience") }',
-    );
-    expect(navigationSource).toContain(
-      '{ name: "Work", href: assetPath("/#work") }',
-    );
-    expect(navigationSource).toContain(
-      '{ name: "About", href: assetPath("/#about") }',
-    );
-    expect(navigationSource).toContain("<a key={link.name}");
-    expect(navigationSource).not.toContain("<Link key={link.name}");
+    expect(navigationSource).not.toMatch(/\/#(?:experience|work|about)/);
+    expect(navigationSource).toContain("project.caseStudyHref");
+    expect(navigationSource).toContain("<Link key={link.name}");
+    for (const project of projects.filter((entry) => entry.caseStudyHref)) {
+      const route = project.caseStudyHref!.replace(/^\//, "").replace(/\/$/, "");
+      expect(existsSync(path.join(process.cwd(), "src/app", route, "page.tsx"))).toBe(true);
+    }
   });
 
   it("references local image assets that exist in public", () => {

@@ -18,11 +18,11 @@ import {
   createReferenceMotion,
   stepReferenceMotion,
   transformForRole,
-  transformMotionPoint,
   type MotionBounds,
   type MovingRole,
   type ReferenceMotionState,
   type RoleAnchor,
+  type RoleTransform,
 } from "./reference-motion";
 
 export type ReferenceScene = PrintScene;
@@ -46,6 +46,11 @@ type PrintCell = {
 
 type ParticleRole = MovingRole | "ambient";
 
+type CachedLayerTransform = RoleTransform & {
+  cosine: number;
+  sine: number;
+};
+
 type ReferenceParticle = {
   homeX: number;
   homeY: number;
@@ -68,6 +73,7 @@ type MovingLayer = {
   anchor: RoleAnchor;
   bounds: MotionBounds;
   radius: number;
+  transform: CachedLayerTransform;
 };
 
 export type ReferenceParticleField = {
@@ -721,6 +727,16 @@ function createMovingLayers(
       anchor: roleAnchor(role, placement),
       bounds,
       radius: Math.max(1, (bounds.maxX - bounds.minX) * 0.5),
+      transform: {
+        offsetX: 0,
+        offsetY: 0,
+        rotation: 0,
+        scaleX: 1,
+        scaleY: 1,
+        shearX: 0,
+        cosine: 1,
+        sine: 0,
+      },
     };
   });
 }
@@ -734,11 +750,11 @@ function unionLayerBounds(layers: MovingLayer[]): MotionBounds {
   };
 }
 
-function transformForLayer(
+function refreshLayerTransform(
   field: ReferenceParticleField,
   layer: MovingLayer,
 ) {
-  return constrainTransformToViewport(
+  const next = constrainTransformToViewport(
     transformForRole(field.motion, layer.role, layer.radius),
     layer.anchor,
     layer.bounds,
@@ -746,28 +762,51 @@ function transformForLayer(
     field.height,
     field.motion.safeInset,
   );
+  const cached = layer.transform;
+  cached.offsetX = next.offsetX;
+  cached.offsetY = next.offsetY;
+  cached.rotation = next.rotation;
+  cached.scaleX = next.scaleX;
+  cached.scaleY = next.scaleY;
+  cached.shearX = next.shearX;
+  cached.cosine = Math.cos(next.rotation);
+  cached.sine = Math.sin(next.rotation);
 }
 
-function transformedParticleHome(
+function refreshLayerTransforms(field: ReferenceParticleField) {
+  for (const layer of field.layers) refreshLayerTransform(field, layer);
+}
+
+function updateParticleTarget(
   field: ReferenceParticleField,
   particle: ReferenceParticle,
 ) {
   if (particle.role === "ambient") {
-    return {
-      x: particle.homeX + field.breatheX.value,
-      y: particle.homeY + field.breatheY.value,
-    };
+    particle.targetX = particle.homeX + field.breatheX.value;
+    particle.targetY = particle.homeY + field.breatheY.value;
+    return;
   }
   const layer = field.layerMap.get(particle.role);
-  if (!layer) return { x: particle.homeX, y: particle.homeY };
-  const transform = transformForLayer(field, layer);
-  const target = transformMotionPoint(
-    particle.homeX,
-    particle.homeY,
-    layer.anchor,
-    transform,
-  );
-  return target;
+  if (!layer) {
+    particle.targetX = particle.homeX;
+    particle.targetY = particle.homeY;
+    return;
+  }
+
+  const { anchor, transform } = layer;
+  const localX = (particle.homeX - anchor.x) * transform.scaleX;
+  const localY = (particle.homeY - anchor.y) * transform.scaleY;
+  const shearedX = localX + localY * transform.shearX;
+  particle.targetX =
+    anchor.x +
+    transform.offsetX +
+    shearedX * transform.cosine -
+    localY * transform.sine;
+  particle.targetY =
+    anchor.y +
+    transform.offsetY +
+    shearedX * transform.sine +
+    localY * transform.cosine;
 }
 
 function rebuildField(
@@ -820,6 +859,7 @@ function rebuildField(
   if (field.layers.length > 0) {
     configureReferenceMotion(field.motion, width, height, unionLayerBounds(field.layers));
   }
+  refreshLayerTransforms(field);
 
   field.particles = dynamic.map((cell) => ({
     homeX: cell.x,
@@ -840,11 +880,9 @@ function rebuildField(
     field.particles.filter((particle) => particle.paletteIndex === paletteIndex),
   );
   for (const particle of field.particles) {
-    const target = transformedParticleHome(field, particle);
-    particle.x = target.x;
-    particle.y = target.y;
-    particle.targetX = target.x;
-    particle.targetY = target.y;
+    updateParticleTarget(field, particle);
+    particle.x = particle.targetX;
+    particle.y = particle.targetY;
   }
 }
 
@@ -895,6 +933,7 @@ export function updateReferenceParticleField(
   field.time += delta;
   field.pointer = pointer;
   stepReferenceMotion(field.motion, delta);
+  refreshLayerTransforms(field);
 
   stepSpring(field.breatheX, Math.sin(field.time * 0.34) * 0.08, 4.2, 0.9, delta);
   stepSpring(field.breatheY, Math.cos(field.time * 0.29) * 0.06, 3.8, 0.91, delta);
@@ -904,16 +943,16 @@ export function updateReferenceParticleField(
   const damping = Math.pow(0.845, delta * 60);
 
   for (const particle of field.particles) {
-    const target = transformedParticleHome(field, particle);
-    particle.x += target.x - particle.targetX;
-    particle.y += target.y - particle.targetY;
-    particle.targetX = target.x;
-    particle.targetY = target.y;
+    const previousTargetX = particle.targetX;
+    const previousTargetY = particle.targetY;
+    updateParticleTarget(field, particle);
+    particle.x += particle.targetX - previousTargetX;
+    particle.y += particle.targetY - previousTargetY;
     const idleX = Math.sin(field.time * 0.42 + particle.seed * 19) * 0.025;
     const idleY = Math.cos(field.time * 0.37 + particle.seed * 23) * 0.02;
     const stiffness = particle.role === "ambient" ? 24 : 19;
-    let forceX = (target.x + idleX - particle.x) * stiffness;
-    let forceY = (target.y + idleY - particle.y) * stiffness;
+    let forceX = (particle.targetX + idleX - particle.x) * stiffness;
+    let forceY = (particle.targetY + idleY - particle.y) * stiffness;
 
     if (pointer.active) {
       const dx = particle.x - pointer.position.x;
@@ -939,23 +978,17 @@ export function updateReferenceParticleField(
 
 function renderMovingLayer(
   context: CanvasRenderingContext2D,
-  field: ReferenceParticleField,
   layer: MovingLayer,
 ) {
-  const transform = transformForLayer(field, layer);
+  const { transform } = layer;
   context.save();
-  context.translate(
+  context.transform(
+    transform.cosine * transform.scaleX,
+    transform.sine * transform.scaleX,
+    transform.scaleY * (transform.cosine * transform.shearX - transform.sine),
+    transform.scaleY * (transform.sine * transform.shearX + transform.cosine),
     layer.anchor.x + transform.offsetX,
     layer.anchor.y + transform.offsetY,
-  );
-  context.rotate(transform.rotation);
-  context.transform(
-    transform.scaleX,
-    0,
-    transform.shearX * transform.scaleY,
-    transform.scaleY,
-    0,
-    0,
   );
   context.drawImage(layer.raster, -layer.anchor.x, -layer.anchor.y);
   context.restore();
@@ -977,7 +1010,7 @@ export function renderReferenceParticleField(
       : ["icarus-character"];
   for (const role of roleOrder) {
     const layer = field.layerMap.get(role);
-    if (layer) renderMovingLayer(context, field, layer);
+    if (layer) renderMovingLayer(context, layer);
   }
 
   const particleRadiusScale = field.pointer.active ? 0.62 : 0.38;

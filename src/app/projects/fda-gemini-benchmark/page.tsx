@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ResultsTableHint } from "@/components/projects/results-table-hint";
 
 import {
   fdaBenchmarkAssets,
@@ -47,9 +48,9 @@ export default function FdaGeminiBenchmarkPage() {
   return (
     <main id="main-content" className="page-shell case-study">
       <header className="case-study__hero">
-        <a href={assetPath("/#work")} className="case-study__back-link">
+        <a href={assetPath("/")} className="case-study__back-link">
           <ArrowLeft aria-hidden="true" />
-          Back to selected work
+          Back to home
         </a>
         <div className="case-study__hero-grid">
           <div>
@@ -193,10 +194,11 @@ export default function FdaGeminiBenchmarkPage() {
             </p>
           </div>
         </div>
-        <div className="results-table">
+        <ResultsTableHint id="benchmark-results-hint" />
+        <div className="results-table" role="region" aria-label="Benchmark results" aria-describedby="benchmark-results-hint" tabIndex={0}>
           <table>
             <caption>
-              Aggregate recorded hard-set results across 23 scored trials.
+              <span>Aggregate recorded hard-set results across 23 scored trials.</span>
             </caption>
             <thead>
               <tr>

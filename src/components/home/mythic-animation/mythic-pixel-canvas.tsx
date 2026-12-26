@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-
-import { assetPath } from "@/lib/paths";
+import { useEffect, useRef, useState } from "react";
 
 import {
   MYTHIC_CONFIG,
@@ -12,13 +10,13 @@ import {
 import { planFixedSteps } from "./fixed-step";
 import { clamp, stepSpring, type ForcePointer } from "./physics";
 import {
-  createReferenceParticleField,
-  renderReferenceParticleField,
-  resizeReferenceParticleField,
-  updateReferenceParticleField,
-  type ReferenceParticleField,
-  type ReferenceScene,
-} from "./reference-particle-field";
+  createReferenceBitmapField,
+  loadReferenceBitmapAssets,
+  renderReferenceBitmapField,
+  resizeReferenceBitmapField,
+  updateReferenceBitmapField,
+  type ReferenceBitmapField,
+} from "./reference-bitmap-field";
 import { renderMythicScene } from "./renderer";
 import {
   createMythicScene,
@@ -32,11 +30,6 @@ type MythicPixelCanvasProps = {
   scene: MythicScene;
   label: string;
   paused?: boolean;
-};
-
-const REFERENCE_ASSETS: Record<ReferenceScene, string> = {
-  sisyphus: "/images/mythic-sisyphus-reference.png",
-  icarus: "/images/mythic-icarus-reference.png",
 };
 
 function readPalette(canvas: HTMLCanvasElement): MythicPalette {
@@ -58,7 +51,6 @@ function drawDitherTransition(
   next: HTMLCanvasElement,
   mix: number,
 ) {
-  destination.clearRect(0, 0, previous.width, previous.height);
   destination.drawImage(previous, 0, 0);
   const rowHeight = 2;
   destination.save();
@@ -80,16 +72,20 @@ export function MythicPixelCanvas({
   label,
   paused = false,
 }: MythicPixelCanvasProps) {
+  const [ready, setReady] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const requestedScene = useRef<MythicScene>(scene);
   const pausedRef = useRef(paused);
+  const wakeAnimationRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     requestedScene.current = scene;
+    wakeAnimationRef.current?.();
   }, [scene]);
 
   useEffect(() => {
     pausedRef.current = paused;
+    wakeAnimationRef.current?.();
   }, [paused]);
 
   useEffect(() => {
@@ -109,12 +105,26 @@ export function MythicPixelCanvas({
     let width = 1;
     let height = 1;
     let cancelled = false;
-    const referenceFields = new Map<ReferenceScene, ReferenceParticleField>();
+    let frameScheduled = false;
+    let dirty = true;
+    let hasRendered = false;
     let state: MythicSceneState = createMythicScene(
       requestedScene.current,
       width,
       height,
     );
+    const referenceFields = new Map<
+      "sisyphus" | "icarus",
+      ReferenceBitmapField
+    >([
+      ["sisyphus", createReferenceBitmapField("sisyphus", width, height)],
+      ["icarus", createReferenceBitmapField("icarus", width, height)],
+    ]);
+    const settledReferenceScenes = new Set<"sisyphus" | "icarus">();
+    const referenceSceneLoads = new Map<
+      "sisyphus" | "icarus",
+      Promise<void>
+    >();
     let previousState: MythicSceneState | null = null;
     const sceneTransition = { value: 1, velocity: 0 };
     let palette = readPalette(canvas);
@@ -122,9 +132,12 @@ export function MythicPixelCanvas({
     let previousTime = performance.now();
     let simulationAccumulator = 0;
     let visible = document.visibilityState !== "hidden";
-    const reducedMotion = window.matchMedia(
+    let intersecting = true;
+    const reducedMotionQuery = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
-    ).matches;
+    );
+    let reducedMotion = reducedMotionQuery.matches;
+    let resizeFrame = 0;
 
     const pointer: ForcePointer = {
       active: false,
@@ -133,16 +146,57 @@ export function MythicPixelCanvas({
     };
     let pointerTime = performance.now();
 
+    let renderFrame = (_time: number) => {};
+
+    const scheduleFrame = () => {
+      if (cancelled || frameScheduled) return;
+      frameScheduled = true;
+      animationFrame = window.requestAnimationFrame(renderFrame);
+    };
+
+    const wakeAnimation = () => {
+      previousTime = performance.now();
+      simulationAccumulator = 0;
+      dirty = true;
+      scheduleFrame();
+    };
+
+    const ensureReferenceScene = (kind: "sisyphus" | "icarus") => {
+      const existing = referenceSceneLoads.get(kind);
+      if (existing) return existing;
+      const load = loadReferenceBitmapAssets(kind).then(() => {
+        settledReferenceScenes.add(kind);
+        if (!cancelled) wakeAnimation();
+      });
+      referenceSceneLoads.set(kind, load);
+      return load;
+    };
+
     const resize = () => {
       const bounds = canvas.getBoundingClientRect();
-      const dpr = Math.min(
-        window.devicePixelRatio || 1,
-        MYTHIC_CONFIG.maxDevicePixelRatio,
+      const nextWidth = Math.max(
+        1,
+        Math.ceil(bounds.width / MYTHIC_CONFIG.pixelSize),
       );
-      width = Math.max(1, Math.ceil(bounds.width / MYTHIC_CONFIG.pixelSize));
-      height = Math.max(1, Math.ceil(bounds.height / MYTHIC_CONFIG.pixelSize));
-      canvas.width = Math.max(1, Math.round(bounds.width * dpr));
-      canvas.height = Math.max(1, Math.round(bounds.height * dpr));
+      const nextHeight = Math.max(
+        1,
+        Math.ceil(bounds.height / MYTHIC_CONFIG.pixelSize),
+      );
+      if (
+        nextWidth === width &&
+        nextHeight === height &&
+        canvas.width === nextWidth &&
+        canvas.height === nextHeight
+      ) {
+        return false;
+      }
+
+      width = nextWidth;
+      height = nextHeight;
+      // The artwork is intentionally rendered at its logical pixel resolution.
+      // CSS scales this backing store, avoiding a redundant DPR-sized blit.
+      canvas.width = width;
+      canvas.height = height;
       for (const layer of [currentLayer, previousLayer, compositeLayer]) {
         layer.width = width;
         layer.height = height;
@@ -154,16 +208,25 @@ export function MythicPixelCanvas({
       resizeMythicScene(state, width, height);
       if (previousState) resizeMythicScene(previousState, width, height);
       for (const field of referenceFields.values()) {
-        resizeReferenceParticleField(field, width, height);
+        resizeReferenceBitmapField(field, width, height);
       }
+      dirty = true;
+      return true;
+    };
+
+    const queueResize = () => {
+      if (resizeFrame) return;
+      resizeFrame = window.requestAnimationFrame(() => {
+        resizeFrame = 0;
+        if (resize()) wakeAnimation();
+      });
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      const bounds = canvas.getBoundingClientRect();
       const now = performance.now();
       const elapsed = Math.max((now - pointerTime) / 1000, 1 / 120);
-      const nextX = (event.clientX - bounds.left) / MYTHIC_CONFIG.pixelSize;
-      const nextY = (event.clientY - bounds.top) / MYTHIC_CONFIG.pixelSize;
+      const nextX = event.offsetX / MYTHIC_CONFIG.pixelSize;
+      const nextY = event.offsetY / MYTHIC_CONFIG.pixelSize;
       if (!pointer.active) {
         pointer.position.x = nextX;
         pointer.position.y = nextY;
@@ -189,43 +252,8 @@ export function MythicPixelCanvas({
 
     const onVisibilityChange = () => {
       visible = document.visibilityState !== "hidden";
-      previousTime = performance.now();
-      simulationAccumulator = 0;
+      wakeAnimation();
     };
-
-    const resizeObserver = new ResizeObserver(resize);
-    const themeObserver = new MutationObserver(() => {
-      palette = readPalette(canvas);
-    });
-    resizeObserver.observe(canvas);
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-    canvas.addEventListener("pointermove", onPointerMove);
-    canvas.addEventListener("pointerleave", onPointerLeave);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    resize();
-
-    for (const [kind, source] of Object.entries(REFERENCE_ASSETS) as Array<
-      [ReferenceScene, string]
-    >) {
-      const image = new Image();
-      image.decoding = "async";
-      image.onload = () => {
-        if (cancelled) return;
-        referenceFields.set(
-          kind,
-          createReferenceParticleField(kind, image, width, height),
-        );
-      };
-      image.src = assetPath(source);
-    }
-
-    const referenceForState = (sceneState: MythicSceneState) =>
-      sceneState.kind === "northstar"
-        ? undefined
-        : referenceFields.get(sceneState.kind);
 
     const updateLayer = (
       sceneState: MythicSceneState,
@@ -233,9 +261,9 @@ export function MythicPixelCanvas({
     ) => {
       setScenePointer(sceneState, pointer);
       updateMythicScene(sceneState, deltaSeconds);
-      const reference = referenceForState(sceneState);
-      if (reference) {
-        updateReferenceParticleField(reference, pointer, deltaSeconds);
+      if (sceneState.kind !== "northstar") {
+        const field = referenceFields.get(sceneState.kind);
+        if (field) updateReferenceBitmapField(field, sceneState, deltaSeconds);
       }
     };
 
@@ -243,26 +271,52 @@ export function MythicPixelCanvas({
       context: CanvasRenderingContext2D,
       sceneState: MythicSceneState,
     ) => {
-      const reference = referenceForState(sceneState);
-      if (reference) {
-        renderReferenceParticleField(context, reference, palette);
-      } else {
-        renderMythicScene(context, sceneState, palette);
+      if (
+        sceneState.kind !== "northstar" &&
+        settledReferenceScenes.has(sceneState.kind)
+      ) {
+        const field = referenceFields.get(sceneState.kind);
+        if (
+          field &&
+          renderReferenceBitmapField(context, field, sceneState, palette)
+        ) {
+          return;
+        }
       }
+      renderMythicScene(context, sceneState, palette);
     };
 
-    const render = (time: number) => {
-      const elapsedSeconds = Math.max(0, (time - previousTime) / 1000);
+    const isRunning = () =>
+      visible && intersecting && !pausedRef.current && !reducedMotion;
+
+    renderFrame = (time: number) => {
+      frameScheduled = false;
+      if (cancelled) return;
+
+      const running = isRunning();
+      const elapsedSeconds = running
+        ? Math.max(0, (time - previousTime) / 1000)
+        : 0;
       previousTime = time;
 
-      if (state.kind !== requestedScene.current) {
-        previousState = state;
-        state = createMythicScene(requestedScene.current, width, height);
-        sceneTransition.value = 0;
+      const nextScene = requestedScene.current;
+      const nextSceneReady =
+        nextScene === "northstar" ||
+        settledReferenceScenes.has(nextScene);
+      if (nextScene !== "northstar" && !nextSceneReady) {
+        void ensureReferenceScene(nextScene);
+      }
+      if (state.kind !== nextScene && nextSceneReady) {
+        previousState = running ? state : null;
+        state = createMythicScene(nextScene, width, height);
+        palette = readPalette(canvas);
+        sceneTransition.value = running ? 0 : 1;
         sceneTransition.velocity = 0;
+        dirty = true;
       }
 
-      if (visible && !pausedRef.current) {
+      let simulationSteps = 0;
+      if (running) {
         const plan = planFixedSteps(
           simulationAccumulator,
           elapsedSeconds,
@@ -270,13 +324,12 @@ export function MythicPixelCanvas({
           MYTHIC_CONFIG.maxCatchUpSteps,
         );
         simulationAccumulator = plan.remainderSeconds;
+        simulationSteps = plan.steps;
 
         for (let step = 0; step < plan.steps; step += 1) {
-          if (!reducedMotion) {
-            updateLayer(state, MYTHIC_CONFIG.fixedStepSeconds);
-            if (previousState) {
-              updateLayer(previousState, MYTHIC_CONFIG.fixedStepSeconds * 0.7);
-            }
+          updateLayer(state, MYTHIC_CONFIG.fixedStepSeconds);
+          if (previousState) {
+            updateLayer(previousState, MYTHIC_CONFIG.fixedStepSeconds * 0.7);
           }
 
           if (previousState) {
@@ -297,33 +350,90 @@ export function MythicPixelCanvas({
         simulationAccumulator = 0;
       }
 
-      renderLayer(currentContext, state);
+      if (dirty || simulationSteps > 0) {
+        renderLayer(currentContext, state);
 
-      let source = currentLayer;
-      if (previousState) {
-        renderLayer(previousContext, previousState);
-        const mix = clamp(sceneTransition.value, 0, 1);
-        drawDitherTransition(
-          compositeContext,
-          previousLayer,
-          currentLayer,
-          mix,
-        );
-        source = compositeLayer;
+        let source = currentLayer;
+        if (previousState) {
+          renderLayer(previousContext, previousState);
+          const mix = clamp(sceneTransition.value, 0, 1);
+          drawDitherTransition(
+            compositeContext,
+            previousLayer,
+            currentLayer,
+            mix,
+          );
+          source = compositeLayer;
+        }
+
+        output.drawImage(source, 0, 0);
+        if (
+          !hasRendered &&
+          (state.kind === "northstar" ||
+            settledReferenceScenes.has(state.kind))
+        ) {
+          hasRendered = true;
+          setReady(true);
+        }
+        dirty = false;
       }
 
-      output.clearRect(0, 0, canvas.width, canvas.height);
-      output.drawImage(source, 0, 0, canvas.width, canvas.height);
-      animationFrame = window.requestAnimationFrame(render);
+      if (running) scheduleFrame();
     };
 
-    animationFrame = window.requestAnimationFrame(render);
+    const resizeObserver = new ResizeObserver(queueResize);
+    const themeObserver = new MutationObserver(() => {
+      palette = readPalette(canvas);
+      wakeAnimation();
+    });
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+      intersecting = entry?.isIntersecting ?? true;
+      wakeAnimation();
+    });
+    const onReducedMotionChange = (event: MediaQueryListEvent) => {
+      reducedMotion = event.matches;
+      previousState = null;
+      sceneTransition.value = 1;
+      sceneTransition.velocity = 0;
+      wakeAnimation();
+    };
+
+    resizeObserver.observe(canvas);
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    intersectionObserver.observe(canvas);
+    reducedMotionQuery.addEventListener("change", onReducedMotionChange);
+    canvas.addEventListener("pointermove", onPointerMove);
+    canvas.addEventListener("pointerleave", onPointerLeave);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    resize();
+    wakeAnimationRef.current = wakeAnimation;
+    const initialScene = requestedScene.current;
+    const initialAssetLoad =
+      initialScene === "northstar"
+        ? Promise.resolve()
+        : ensureReferenceScene(initialScene);
+    void initialAssetLoad.then(() => {
+      if (cancelled) return;
+      wakeAnimation();
+      for (const kind of ["sisyphus", "icarus"] as const) {
+        if (kind !== initialScene) void ensureReferenceScene(kind);
+      }
+    });
+    scheduleFrame();
 
     return () => {
       cancelled = true;
+      wakeAnimationRef.current = null;
       window.cancelAnimationFrame(animationFrame);
+      if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
       resizeObserver.disconnect();
       themeObserver.disconnect();
+      intersectionObserver.disconnect();
+      reducedMotionQuery.removeEventListener("change", onReducedMotionChange);
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerleave", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibilityChange);
@@ -331,11 +441,30 @@ export function MythicPixelCanvas({
   }, []);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="mythic-pixel-canvas"
-      role="img"
-      aria-label={label}
-    />
+    <div
+      className="mythic-pixel-stage"
+      data-ready={ready ? "true" : "false"}
+      aria-busy={!ready}
+    >
+      <canvas
+        ref={canvasRef}
+        className="mythic-pixel-canvas"
+        role="img"
+        aria-label={label}
+      />
+      <div
+        className="mythic-loading"
+        role="status"
+        aria-live="polite"
+        aria-hidden={ready}
+      >
+        <span className="mythic-loading__signal" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span>Preparing scene</span>
+      </div>
+    </div>
   );
 }

@@ -53,11 +53,11 @@ export default function MiniDlssPage() {
     <main id="main-content" className="page-shell case-study">
       <header className="case-study__hero">
         <a
-          href={assetPath("/#work")}
+          href={assetPath("/")}
           className="case-study__back-link"
         >
           <ArrowLeft aria-hidden="true" />
-          Back to selected work
+          Back to home
         </a>
         <div className="case-study__hero-grid">
           <div>

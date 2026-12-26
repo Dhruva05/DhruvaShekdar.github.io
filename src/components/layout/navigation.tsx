@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { profile } from "@/content/portfolio";
+import { profile, projects } from "@/content/portfolio";
 import { assetPath } from "@/lib/paths";
 
-const links = [
-  { name: "Experience", href: assetPath("/#experience") },
-  { name: "Work", href: assetPath("/#work") },
-  { name: "About", href: assetPath("/#about") },
-];
+const links = projects.filter((project) => project.caseStudyHref).map((project) => ({
+  name: project.title,
+  href: project.caseStudyHref!,
+}));
 
 export function Navigation() {
   const resume = profile.links.find((link) => link.label === "Resume");
@@ -23,9 +22,9 @@ export function Navigation() {
         </a>
         <div className="site-nav__links">
           {links.map((link) => (
-            <a key={link.name} href={link.href} className="site-nav__link">
+            <Link key={link.name} href={link.href} className="site-nav__link">
               {link.name}
-            </a>
+            </Link>
           ))}
         </div>
         <div className="site-nav__actions">

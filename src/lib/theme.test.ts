@@ -75,7 +75,7 @@ describe("theme preference", () => {
     expect(navigation).toContain("<ThemeToggle />");
   });
 
-  it("defines graphite theme tokens and responsive toggle styles", () => {
+  it("defines theme tokens and responsive celestial-dial styles", () => {
     const styles = readFileSync(
       path.join(process.cwd(), "src/app/globals.css"),
       "utf8",
@@ -87,11 +87,10 @@ describe("theme preference", () => {
     expect(styles).toContain("--panel-translucent:");
     expect(styles).toContain("--footer-muted:");
     expect(styles).toContain(".theme-toggle");
-    expect(styles).toContain(".theme-toggle__track");
-    expect(styles).toContain(".theme-toggle__thumb");
-    expect(styles).toContain(
-      ':root[data-theme="dark"] .theme-toggle__thumb',
-    );
+    expect(styles).toContain(".theme-toggle__dial");
+    expect(styles).toContain(".theme-toggle__icon--sun");
+    expect(styles).toContain(".theme-toggle__icon--moon");
+    expect(styles).toContain("@keyframes celestial-dial-settle");
     expect(styles).toContain("@media (prefers-reduced-motion: reduce)");
   });
 });

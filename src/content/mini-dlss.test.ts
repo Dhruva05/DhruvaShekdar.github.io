@@ -244,7 +244,8 @@ describe("Mini-DLSS case-study content", () => {
     expect(routeSource).toContain(
       "lower than the PyTorch CPU demo",
     );
-    expect(routeSource).toContain('href={assetPath("/#work")}');
+    expect(routeSource).toContain('href={assetPath("/")}');
+    expect(routeSource).not.toContain('/#work');
     expect(routeSource).not.toContain('<Link href="/#work"');
     expect(routeSource).not.toContain('loading="eager"');
     expect(sitemapSource).toContain("/projects/mini-dlss");

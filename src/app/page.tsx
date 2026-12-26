@@ -1,5 +1,5 @@
-import { EditorialHome } from "@/components/home/editorial-home";
+import { AgamemnonHome } from "@/components/home/agamemnon/agamemnon-home";
 
 export default function Home() {
-  return <EditorialHome />;
+  return <AgamemnonHome />;
 }
